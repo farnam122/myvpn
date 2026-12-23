@@ -153,6 +153,5 @@ jobs:
       if: ${{ inputs.release_tag != '' }}
       env:
         GH_TOKEN: ${{ github.token }}
-      run: |
-        gh release create "${{ inputs.release_tag }}" src/V2rayNG/app/build/outputs/apk/playstore/release/*.apk \
-          --repo "${{ github.repository }}" --title "${{ inputs.release_tag }}" --notes "Build #${{ github.run_number }}" --prerelease
+        TAG: ${{ inputs.release_tag }}
+      run: gh release create "$TAG" src/V2rayNG/app/build/outputs/apk/playstore/release/*.apk --repo "${{ github.repository }}" --title "$TAG" --generate-notes --prerelease
