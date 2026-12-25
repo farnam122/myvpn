@@ -1,11 +1,11 @@
 
 {
-  "app_name": "V2Rexo",
+  "app_name": "REXO",
   "application_id": "com.v2rexo.app",
-  "version_name": "1.0.1",
-  "accent_color": "#3B82F6",
-  "primary_color": "#1D4ED8",
-  "primary_dark_color": "#60A5FA",
+  "version_name": "1.0.2",
+  "accent_color": "#19C5D8",
+  "primary_color": "#0B2233",
+  "primary_dark_color": "#19AFC8",
   "dark_background": "#070B14",
   "launcher_background": "#070B14",
   "default_theme": "dark",
