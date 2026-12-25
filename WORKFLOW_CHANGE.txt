@@ -1,0 +1,3 @@
+در مرحله‌ی Apply your customization، دقیقاً بعد از اجرای customize.py این خط را اضافه کن:
+
+python3 kit/apply_rexo_ui.py src kit/RexoHomeHeader.kt
