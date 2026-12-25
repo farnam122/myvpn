@@ -1,0 +1,73 @@
+name: Build OpenVPN engine
+
+on:
+  workflow_dispatch:
+
+jobs:
+  aar:
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: '30.0.16248370'
+      # نسخه‌ی پین‌شده‌ی OpenVPN for Android
+      OVPN_REPO: https://github.com/schwabe/ics-openvpn.git
+      OVPN_REF: 69f3336676a710d048845df11fddc67ced58645a
+
+    steps:
+    - name: Checkout kit
+      uses: actions/checkout@v7
+      with:
+        path: kit
+        persist-credentials: false
+
+    - name: Fetch OpenVPN for Android source
+      run: |
+        git clone "$OVPN_REPO" ovpn-src
+        cd ovpn-src
+        git checkout "$OVPN_REF"
+        git submodule update --init --recursive --depth 1
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v4
+      with:
+        log-accepted-android-sdk-licenses: false
+        cmdline-tools-version: '14742923'
+        packages: 'platforms;android-37.1 build-tools;37.0.0 platform-tools'
+
+    - name: Install NDK
+      run: |
+        echo "y" | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+          --channel=0 \
+          --install "ndk;$NDK_VERSION"
+        echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> $GITHUB_ENV
+
+    - name: Install swig
+      run: sudo apt-get update && sudo apt-get install -y swig
+
+    - name: Setup Java
+      uses: actions/setup-java@v6
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+
+    - name: Convert to a library
+      run: python3 kit/ovpn_prepare.py ovpn-src
+
+    - name: Build AAR
+      shell: bash
+      working-directory: ovpn-src
+      run: |
+        chmod 755 gradlew
+        ./gradlew :main:assembleSkeletonOvpn2Release --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/build-ovpn.log"
+
+    - name: Upload AAR
+      uses: actions/upload-artifact@v7
+      with:
+        name: ovpn-aar
+        path: ovpn-src/main/build/outputs/aar/*.aar
+
+    - name: Upload log
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-ovpn-log
+        path: build-ovpn.log
